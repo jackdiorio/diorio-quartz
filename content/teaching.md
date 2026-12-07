@@ -1,5 +1,7 @@
 ---
 title: Teaching
 ---
+A place to gather notes which are somewhat educational, polish not included.
 
-PLACEHOLDER
+- [[Foundations of CA]] - an introduction to cellular automata
+- [[Lecture Plans for MOCS I]] - some notes from a guest lecture
