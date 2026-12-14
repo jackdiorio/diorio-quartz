@@ -29,7 +29,7 @@ title: Homepage
 # About
 I'm a graduate student at the **University of Vermont** pursuing a master's in **Complex Systems & Data Science**.
 I work in [The Joint Lab](https://joint-lab.github.io/) under [Laurent Hébert-Dufresne](https://laurenthebertdufresne.github.io/).
-As of now, I am interested in how local interactions can give rise to complex emergent behavior. Check out my [[research]] for more specifics.
+As of now, I am interested in how local interactions can give rise to complex emergent behavior. Check out my [[research/research]] for more specifics.
 
 I finished my B.S. in Computer Science at UVM in 2026, and I'm now a GTA for "Modeling Complex Systems I". Highlighting my love for public speaking, I also gave a [TEDxUVM talk](https://www.youtube.com/watch?v=yozCE3uEHFA&t=0s) in January 2026.
 
@@ -40,9 +40,9 @@ Use the 'Explorer' or 'Graph View' modules to navigate my site content. <br/>
 Here is a quick list of useful links:
 
 - <a href="/static/Diorio_cv2026.pdf" target="_blank">Curriculum vitae (PDF)</a> <br/>
-- [[research|Research]]: projects and ongoing work
-- [[teaching|Teaching]]: lectures and academic appointments
-- [[personal|Personal]]: fun posts about my personal life
+- [[research/research|Research]]: projects and ongoing work
+- [[teaching/teaching|Teaching]]: lectures and academic appointments
+- [[personal/personal|Personal]]: fun posts about my personal life
 
 # Contact
 
