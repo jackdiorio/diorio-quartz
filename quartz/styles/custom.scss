@@ -1,9 +1,20 @@
 @use "./variables.scss" as *;
 
+$title-color: #d5c4a1;
+$h1-color: #d5c4a1;
+$h2-color: #d5c4a1;
+$h3-color: #d5c4a1;
+$bold-color: #d5c4a1;
+$em-color: #d5c4a1;
+
 // Hide the little link icon that appears next to headings on hover.
 // Quartz adds it as an <a role="anchor"> at the end of each heading.
 a[role="anchor"] {
   display: none;
+}
+
+.page-listing {
+	display: none;
 }
 
 .content-meta::before {
@@ -32,4 +43,28 @@ footer {
   hr {
     margin-bottom: 0;
   }
+}
+
+.article-title {
+	color: $title-color;
+}
+
+article h1 {
+	color: $h1-color;
+}
+
+article h2 {
+	color: $h2-color;
+}
+
+article h3 {
+	color: $h3-color;
+}
+
+article strong {
+	color: $bold-color;
+}
+
+article em {
+	color: $em-color;
 }

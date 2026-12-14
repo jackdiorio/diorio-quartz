@@ -1,9 +1,10 @@
-### foreword:
-Apologies for the bad formatting. This renders much nicer in obsidian, and I have yet to reformat for web delivery.
 
-### setup
+# Foreword:
+**Apologies for the horrendous formatting. This renders much nicer in obsidian, and I have yet to reformat it for web delivery.**
 
- We now have an aggregation function which takes the mean neighbor states. The update rule learns on some nodes states and it's neighbor states (each associated with an offset) similar to the identity + sobel kernel convolution.
+### Setup
+
+Using a message passing scheme on a lattice, we use an aggregation function which takes the mean neighbor states. The update rule learns on the index nodes state and it's neighbor states (each associated with an offset) similar to the identity + sobel kernel convolution.
 
 We remove 2% of edges each roll-out, with a different mask each sample in each batch. We also use a state pool.
 #### Adding a state pool
