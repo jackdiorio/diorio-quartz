@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal NCA</title>
+<style>
+  html, body { overflow: hidden; }  /* no scroll bars inside the iframe */
+  body { font-family: sans-serif; background: #1b1b1f; color: #ddd;
+         text-align: center; margin: 10px; }
+  .frames { display: flex; justify-content: center; gap: 16px; }
+  canvas { width: min(360px, 44vw); aspect-ratio: 1; background: #000;
+           cursor: crosshair; image-rendering: pixelated; touch-action: none; }
+  .hint { margin: 4px 0 10px; font-size: 14px; }
+  .caption { margin: 6px 0; font-size: 14px; }
+  #status { margin: 14px; font-family: monospace; min-height: 1.2em; }
+  .controls { display: flex; justify-content: center; gap: 20px;
+              align-items: center; flex-wrap: wrap; }
+  button { font-size: 15px; padding: 4px 14px; }
+</style>
+</head>
+<body>
+<p class="hint">Click or drag on either frame to wipe out cells. The model runs in your browser.</p>
+<div class="frames">
+  <div>
+    <canvas id="picture"></canvas>
+    <div class="caption">picture</div>
+  </div>
+  <div>
+    <canvas id="signal"></canvas>
+    <div class="caption">signal (white: messages get through, dark: removed)</div>
+  </div>
+</div>
+<div id="status">loading the model...</div>
+<div class="controls">
+  <button id="pause">pause</button>
+  <button id="reset">reset to seed</button>
+  <label>speed <input id="speed" type="range" min="1" max="120" value="30">
+    <span id="speedValue">30</span> steps/s</label>
+  <label>brush radius <input id="brush" type="range" min="1" max="10" value="3">
+    <span id="brushValue">3</span> cells</label>
+</div>
+
+<script>
+// The model runs in a worker (nca-worker.js), so that stepping it never
+// blocks the mouse or the drawing. This page only draws what the worker
+// sends and passes on what the user does.
+
+const pictureCanvas = document.getElementById("picture");
+const signalCanvas = document.getElementById("signal");
+const statusLine = document.getElementById("status");
+let grid = 0;        // cells per side, known once the worker is ready
+let paused = false;
+
+const worker = new Worker("nca-worker.js");
+
+// ---- What the worker sends --------------------------------------------------
+
+worker.onmessage = event => {
+  const message = event.data;
+
+  if (message.type === "ready") {
+    grid = message.grid;
+    for (const canvas of [pictureCanvas, signalCanvas]) {
+      canvas.width = grid;   // one canvas pixel per cell; CSS scales it up
+      canvas.height = grid;
+    }
+  }
+
+  if (message.type === "frame") {
+    pictureCanvas.getContext("2d").putImageData(new ImageData(message.picture, grid, grid), 0, 0);
+    signalCanvas.getContext("2d").putImageData(new ImageData(message.signal, grid, grid), 0, 0);
+    statusLine.textContent =
+      `step ${message.steps}   loss ${message.loss.toFixed(4)}   ` +
+      `mean signal ${message.meanSignal.toFixed(2)}   ` +
+      `messages used ${(100 * message.share).toFixed(0)}%   ` +
+      `${message.rate.toFixed(0)} steps/s`;
+  }
+
+  if (message.type === "error") {
+    statusLine.textContent =
+      "could not load model.json (if you opened this file directly, serve the " +
+      "folder instead: python -m http.server)";
+  }
+};
+
+// ---- Damage: click or drag on either frame ------------------------------------
+
+let pressed = false;
+let lastCell = null;
+
+// Which cell is under the pointer? The canvas shows `grid` cells per side.
+function cellAt(event, canvas) {
+  const box = canvas.getBoundingClientRect();
+  return {
+    row: Math.floor((event.clientY - box.top) / box.height * grid),
+    col: Math.floor((event.clientX - box.left) / box.width * grid),
+  };
+}
+
+// Wipe a disc at `cell`. If the pointer moved fast and skipped cells, also
+// wipe along the straight line from the previous cell so there are no gaps.
+function wipe(cell) {
+  const radius = Number(document.getElementById("brush").value);
+  const from = lastCell || cell;
+  const distance = Math.max(Math.abs(cell.row - from.row), Math.abs(cell.col - from.col));
+  for (let i = 0; i <= distance; i++) {
+    const fraction = distance === 0 ? 1 : i / distance;
+    worker.postMessage({
+      type: "damage",
+      row: Math.round(from.row + fraction * (cell.row - from.row)),
+      col: Math.round(from.col + fraction * (cell.col - from.col)),
+      radius: radius,
+    });
+  }
+  lastCell = cell;
+}
+
+for (const canvas of [pictureCanvas, signalCanvas]) {
+  canvas.addEventListener("pointerdown", event => {
+    if (!grid) return;
+    pressed = true;
+    lastCell = null;
+    wipe(cellAt(event, canvas));
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!grid || !pressed) return;
+    const cell = cellAt(event, canvas);
+    if (lastCell && cell.row === lastCell.row && cell.col === lastCell.col) return;
+    wipe(cell);
+  });
+}
+window.addEventListener("pointerup", () => { pressed = false; });
+
+// ---- Controls ------------------------------------------------------------------
+
+document.getElementById("pause").onclick = event => {
+  paused = !paused;
+  event.target.textContent = paused ? "play" : "pause";
+  worker.postMessage({ type: "pause", paused: paused });
+};
+document.getElementById("reset").onclick = () => worker.postMessage({ type: "reset" });
+document.getElementById("speed").oninput = event => {
+  document.getElementById("speedValue").textContent = event.target.value;
+  worker.postMessage({ type: "speed", speed: Number(event.target.value) });
+};
+document.getElementById("brush").oninput = event => {
+  document.getElementById("brushValue").textContent = event.target.value;
+};
+</script>
+</body>
+</html>
